@@ -70,3 +70,8 @@ The Forth fib, sieve, matrix and bubble sort in `programs/`
 are the benchmark files that come with
 [Gforth](https://gforth.org). They are read from there, not
 copied here.
+Matrix runs at 100 by 100 instead of 200 by 200.
+The matrix and bubble sort files say that they were gathered
+by John Hennessy at Stanford and translated to Forth by Marty
+Fraeman, Johns Hopkins University/Applied Physics Laboratory.
+The bubble sort in `race/` and the factorial are our own.
