@@ -1,0 +1,56 @@
+Raspberry Pi 400, Debian 13, 2026-12-28. GCC 14.2.0, Python 3.13.5, BasicForth v0.32.0.
+
+The race (race), whole program, real seconds, three runs, middle one:
+  Python 26.6, BasicForth v0.24.0 5.65, C -O0 1.10, BasicForth v0.32.0 0.507, C -O2 0.480
+  gcc -O2 and then run: 0.650
+
+The five programs; V024 is the same with BasicForth v0.24.0:
+
+ms per run, the median of 5 (lowest to highest)
+fib
+  Python        2540.479147  (2530.766257 to 2604.500848)
+  C -O0           88.671060  (88.612068 to 88.675659)
+  BasicForth      77.600000  (77.400000 to 77.600000)
+  C -O2           38.778553  (38.730466 to 38.853637)
+  C -O3           39.754794  (39.655568 to 39.815769)
+fact
+  Python           0.004039  (0.003986 to 0.004274)
+  C -O0            0.000138  (0.000138 to 0.000139)
+  BasicForth       0.000115  (0.000115 to 0.000115)
+  C -O2            0.000038  (0.000038 to 0.000038)
+  C -O3            0.000038  (0.000038 to 0.000038)
+sieve
+  Python           3.203121  (3.164139 to 3.267757)
+  C -O0            0.198084  (0.197900 to 0.198135)
+  BasicForth       0.071050  (0.070950 to 0.071100)
+  C -O2            0.062760  (0.062651 to 0.062858)
+  C -O3            0.061853  (0.061677 to 0.061870)
+matrix
+  Python         235.506132  (233.285931 to 237.591698)
+  C -O0            9.585236  (9.510316 to 9.705345)
+  BasicForth       2.360000  (2.327500 to 2.397500)
+  C -O2            1.981346  (1.972178 to 2.013943)
+  C -O3            1.967286  (1.962105 to 1.974545)
+bubble
+  Python        5146.334391  (5062.227696 to 5236.889040)
+  C -O0          219.749098  (219.451823 to 221.281290)
+  BasicForth     101.400000  (100.850000 to 101.550000)
+  C -O2           95.116298  (94.797416 to 95.571904)
+  C -O3           94.358312  (94.155287 to 94.599170)
+{"fib": {"Python": 2540.479147006, "C -O0": 88.671060401, "BasicForth": 77.6, "C -O2": 38.7785532, "C -O3": 39.754794401}, "fact": {"Python": 0.004038937, "C -O0": 0.000138489, "BasicForth": 0.00011525, "C -O2": 3.8385e-05, "C -O3": 3.8382e-05}, "sieve": {"Python": 3.203121132, "C -O0": 0.19808375, "BasicForth": 0.07105, "C -O2": 0.062759768, "C -O3": 0.061852583}, "matrix": {"Python": 235.5061318, "C -O0": 9.585236388, "BasicForth": 2.36, "C -O2": 1.981345773, "C -O3": 1.967286445}, "bubble": {"Python": 5146.334391, "C -O0": 219.74909795, "BasicForth": 101.4, "C -O2": 95.1162978, "C -O3": 94.35831155}}
+V024
+ms per run, the median of 5 (lowest to highest)
+fib
+  BasicForth     293.000000  (292.000000 to 293.000000)
+fact
+  BasicForth       0.000469  (0.000467 to 0.000550)
+sieve
+  BasicForth       0.584500  (0.584500 to 0.585000)
+matrix
+  BasicForth      50.225000  (50.200000 to 50.350000)
+bubble
+  BasicForth    1033.000000  (1032.500000 to 1036.500000)
+{"fib": {"BasicForth": 293.0}, "fact": {"BasicForth": 0.000469}, "sieve": {"BasicForth": 0.5845}, "matrix": {"BasicForth": 50.225}, "bubble": {"BasicForth": 1033.0}}
+throttled=0x0
+temp=37.0'C
+

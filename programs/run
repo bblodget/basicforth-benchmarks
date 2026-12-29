@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Time five small programs in BasicForth, C and Python, one at a time.
+
+    programs/run [RUNS [NAME...]]     (5 by default; the median is shown)
+
+The Forth sources for fib, sieve, matrix and bubble are the benchmark files
+that come with Gforth, changed the way BasicForth's tests/bench/run.py
+changes them. Every answer is checked. BASICFORTH names another basicforth,
+and PYTHON another python3. GFORTH_FILES is the folder with those benchmark
+files, for a machine without Gforth. CC lists the C compilers: "gcc" unless
+it says otherwise, such as CC="gcc clang-20".
+FORTH_ONLY=1 times just that, with a tenth of the rounds, for a slow one.
+"""
+import glob
+import json
+import os
+import statistics
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+FORTH = os.environ.get("BASICFORTH", "basicforth")
+PYTHON = os.environ.get("PYTHON", "python3")
+COMPILERS = os.environ.get("CC", "gcc").split()
+RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+ONLY = sys.argv[2:]
+FORTH_ONLY = "FORTH_ONLY" in os.environ
+SHARE = Path(os.environ["GFORTH_FILES"]) if "GFORTH_FILES" in os.environ else next(Path(d) for d in sorted(glob.glob("/usr/share/gforth/*")) if (Path(d) / "siev.fs").exists())
+
+SUM = " do 31 * i @ + 1048575 and cell +loop"
+# name: answer, Forth source, one run, its answer, runs in Forth, C, Python
+PROGRAMS = {
+    "fib": (9227465, lambda: (SHARE / "fib.fs").read_text(), "34 fib drop", "34 fib", 5, 5, 1),
+    "fact": (2432902008176640000, lambda: """: fact ( n -- n! )  {: n :}
+    n 1 > if  n 1- recurse  n *  else  1  then ;""", "20 fact drop", "20 fact", 20000000, 20000000, 400000),
+    "sieve": (1899, lambda: (SHARE / "siev.fs").read_text() + "\nflags 8190 + eflag !",
+              "primes drop", "primes", 20000, 20000, 500),
+    "matrix": (691200, lambda: "1 cells constant cell\n" + (SHARE / "matrix.fs").read_text().replace(
+        "200 constant row-size", "100 constant row-size"), "main", "main 0 imr mat-byte-size + imr" + SUM, 400, 400, 5),
+    "bubble": (473366, lambda: (SHARE / "bubble.fs").read_text(), "main", "main 0 list elements cells + list" + SUM, 20, 20, 1),
+}
+
+
+def forth(tmp, name, reps):
+    _, source, work, answer, *_ = PROGRAMS[name]
+    path = Path(tmp) / f"{name}.fs"
+    # Bubble sort leaves a number behind, so the time waits in a variable.
+    path.write_text(f"{source()}\n: result {answer} ;\nvariable began\n"
+                    f": go ms@ began ! {reps} 0 do {work} loop ms@ began @ - ;\n"
+                    "go began ! result cr .\" ANSWER \" . began @ . cr bye\n")
+    out = subprocess.run(["taskset", "-c", "2", FORTH, str(path)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    words = out.stdout.split("ANSWER")[1].split()
+    return int(words[0]), int(words[1]) / reps
+
+
+def other(command, name, reps):
+    out = subprocess.run(["taskset", "-c", "2", *command, name, str(reps)], capture_output=True, text=True, check=True)
+    answer, ms = out.stdout.split()
+    return int(answer), float(ms)
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    ways = {"BasicForth": lambda n: forth(tmp, n, max(1, PROGRAMS[n][4] // (10 if FORTH_ONLY else 1)))}
+    if not FORTH_ONLY:
+        ways["Python"] = lambda n: other([PYTHON, str(HERE / "bench.py")], n, PROGRAMS[n][6])
+        for i, cc in enumerate(COMPILERS):
+            for flag in ("-O0", "-O2", "-O3"):
+                build = f"{tmp}/bench{i}{flag}"
+                subprocess.run([cc, flag, "-o", build, str(HERE / "bench.c")], check=True)
+                ways[f"{cc} {flag}"] = lambda n, build=build: other([build], n, PROGRAMS[n][5])
+    times = {n: {w: [] for w in ways} for n in ONLY or PROGRAMS}
+    for _ in range(RUNS):
+        for n in times:
+            for w, go in ways.items():
+                answer, ms = go(n)
+                if answer != PROGRAMS[n][0]:
+                    sys.exit(f"{n} in {w}: got {answer}, wanted {PROGRAMS[n][0]}")
+                times[n][w].append(ms)
+
+for command in ([FORTH, "-v"], *([] if FORTH_ONLY else [[PYTHON, "--version"], *([c, "--version"] for c in COMPILERS)])):
+    print(subprocess.run(command, capture_output=True, text=True).stdout.splitlines()[0])
+print(f"ms per run, the median of {RUNS} (lowest to highest)")
+for n, row in times.items():
+    print(n)
+    for w, t in row.items():
+        print(f"  {w:15}{statistics.median(t):14.6f}  ({min(t):.6f} to {max(t):.6f})")
+print(json.dumps({n: {w: statistics.median(t) for w, t in row.items()} for n, row in times.items()}))

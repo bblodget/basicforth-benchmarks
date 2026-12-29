@@ -1,0 +1,72 @@
+# BasicForth benchmarks
+
+The programs behind the video "BasicForth Optimized: Faster
+Than C?", so that you can check the numbers yourself.
+[BasicForth](https://github.com/bblodget/BasicForth) is a
+Forth for x86-64 and ARM64 Linux, written in assembly.
+
+## Run them
+
+    race/run          one bubble sort: Python, C, BasicForth
+    programs/run      five programs in all three
+
+Both run one thing at a time, check every answer, and show
+the median of five. Choose other programs like this:
+
+    PYTHON=python3.15 CC="gcc clang-20" race/run
+
+You need `basicforth`, `python3` and `gcc`. `programs/run`
+also needs Gforth's benchmark files, which come with Gforth
+(`sudo apt install gforth`), or put their folder in
+`GFORTH_FILES`.
+
+## Results, 2026-12-28
+
+How BasicForth v0.32.0 did against each. "C" is GCC with its
+optimizer off (`-O0`) and on (`-O2`).
+
+**Laptop, x86-64.** GCC 11.4, Python 3.15.3.
+
+| Program     | C, optimizer off | C, optimized | Python     |
+|-------------|------------------|--------------|------------|
+| matrix      | 2.9× faster      | level        | 88× faster |
+| bubble sort | 1.9× faster      | 1.1× slower  | 54× faster |
+| sieve       | 1.7× faster      | 1.1× slower  | 63× faster |
+| factorial   | 1.6× faster      | 4.7× slower  | 29× faster |
+| fib         | 1.2× faster      | 3.7× slower  | 20× faster |
+
+**Raspberry Pi 400, ARM64.** GCC 14.2, Python 3.13.5.
+
+| Program     | C, optimizer off | C, optimized | Python      |
+|-------------|------------------|--------------|-------------|
+| matrix      | 4.1× faster      | 1.2× slower  | 100× faster |
+| sieve       | 2.8× faster      | 1.1× slower  | 45× faster  |
+| bubble sort | 2.2× faster      | 1.1× slower  | 51× faster  |
+| factorial   | 1.2× faster      | 3.0× slower  | 35× faster  |
+| fib         | 1.1× faster      | 2.0× slower  | 33× faster  |
+
+All the times are in `results/`.
+
+## What to know about them
+
+- **Clang makes faster code** than GCC 11 for some of these.
+  On the laptop, Clang 20 at `-O2` is 2× faster than
+  BasicForth on matrix and 1.4× on bubble sort. BasicForth
+  is still faster than Clang at `-O0` on all five.
+- **The race times the whole program.** BasicForth's time has
+  compiling the source in it. For C, "build and run" is the
+  same thing: 0.078 s for GCC and 0.103 s for Clang, against
+  0.056 s for BasicForth.
+- **GCC 12 and 13 are slow on this bubble sort** at `-O2`, and
+  so is GCC 11 at `-O3`: about five times slower. They do the
+  swap as one 16-byte load and store. Add
+  `-fno-tree-slp-vectorize` and the time comes back.
+- **These are small programs.** They say how fast loops, calls
+  and memory are, not how fast a large program would be.
+
+## Credit
+
+The Forth fib, sieve, matrix and bubble sort in `programs/`
+are the benchmark files that come with
+[Gforth](https://gforth.org). They are read from there, not
+copied here.
