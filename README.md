@@ -11,7 +11,8 @@ Forth for x86-64 and ARM64 Linux, written in assembly.
     programs/run      five programs in all three
 
 Both run one thing at a time, check every answer, and show
-the median of five. Choose other programs like this:
+the median of five. `programs/run 5 fib` runs just one of
+the five programs. Choose other compilers like this:
 
     PYTHON=python3.15 CC="gcc clang-20" race/run
 
@@ -45,10 +46,22 @@ optimizer off (`-O0`) and on (`-O2`).
 | factorial   | 1.2× faster      | 3.0× slower  | 35× faster  |
 | fib         | 1.1× faster      | 2.0× slower  | 33× faster  |
 
-All the times are in `results/`.
+All the times are in `results/`, with `-O3` as well. The
+Pi's race is the median of three, not five.
 
 ## What to know about them
 
+- **Your compiler matters.** With GCC 12 or 13 at `-O2` on
+  the laptop, C is 1.4× faster than BasicForth on matrix,
+  where GCC 11 is level, and nearly 3× faster on factorial
+  and fib, where GCC 11 is 4.7× and 3.7×. GCC 11 at `-O3` is
+  1.4× faster on matrix too.
+- **GCC 12 and 13 are slow on this bubble sort** at `-O2` on
+  x86-64, and so is GCC 11 at `-O3`: about five times slower
+  than GCC 11 at `-O2`, and four times slower than
+  BasicForth. They do the swap as one 16-byte load and
+  store. Add `-fno-tree-slp-vectorize` and the time comes
+  back. GCC 14 on the Pi doesn't have the problem.
 - **Clang makes faster code** than GCC 11 for some of these.
   On the laptop, Clang 20 at `-O2` is 2× faster than
   BasicForth on matrix and 1.4× on bubble sort. BasicForth
@@ -57,10 +70,12 @@ All the times are in `results/`.
   compiling the source in it. For C, "build and run" is the
   same thing: 0.078 s for GCC and 0.103 s for Clang, against
   0.056 s for BasicForth.
-- **GCC 12 and 13 are slow on this bubble sort** at `-O2`, and
-  so is GCC 11 at `-O3`: about five times slower. They do the
-  swap as one 16-byte load and store. Add
-  `-fno-tree-slp-vectorize` and the time comes back.
+- **Your Python matters too.** Python 3.10 took 1.2 to 2.3
+  times as long as the 3.15 in the table.
+- **Where code lands in memory matters.** On the laptop,
+  BasicForth's bubble sort takes from 11.5 to 14 ms when
+  the same code is moved, so a difference of 10 or 20% there
+  says little.
 - **These are small programs.** They say how fast loops, calls
   and memory are, not how fast a large program would be.
 
@@ -76,3 +91,10 @@ by John Hennessy at Stanford and translated to Forth by Marty
 Fraeman, Johns Hopkins University/Applied Physics Laboratory.
 The bubble sort in `race/` and the factorial are our own,
 though the race uses the same random number formula.
+
+## License
+
+Copyright (C) 2026 Brandon Blodget. GNU General Public
+License, version 3 or (at your option) any later version:
+see `LICENSE`. Gforth's files are not part of this
+repository and have their own license.

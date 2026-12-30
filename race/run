@@ -8,6 +8,7 @@ has compiling the source in it. "build and run" is the same for C.
 BASICFORTH, PYTHON and CC name other programs: CC="gcc clang-20", say.
 """
 import os
+import shutil
 import statistics
 import subprocess
 import sys
@@ -16,30 +17,40 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+RUNS = sys.argv[1] if len(sys.argv) > 1 else "5"
+if not RUNS.isdecimal() or int(RUNS) < 1:
+    sys.exit(f"The number of runs is 1 or more, not {RUNS}: race/run 5")
+RUNS = int(RUNS)
 FORTH = os.environ.get("BASICFORTH", "basicforth")
 PYTHON = os.environ.get("PYTHON", "python3")
 COMPILERS = os.environ.get("CC", "gcc").split()
 ANSWER = "65526 33061 6"
 
+for command in [FORTH, PYTHON, *COMPILERS]:
+    if not shutil.which(command):
+        sys.exit(f"Can't find {command}. BASICFORTH, PYTHON and CC name other programs.")
+
 for command in ([FORTH, "-v"], [PYTHON, "--version"], *([c, "--version"] for c in COMPILERS)):
-    print(subprocess.run(command, capture_output=True, text=True).stdout.splitlines()[0])
+    version = subprocess.run(command, capture_output=True, text=True).stdout
+    if not version:
+        sys.exit(f"{' '.join(command)} printed nothing. Is it the right program?")
+    print(version.splitlines()[0])
 
 with tempfile.TemporaryDirectory() as tmp:
-    ways = {"Python": [[PYTHON, "bubble.py"]], "BasicForth": [[FORTH, "bubble.fs"]]}
+    ways = {"Python": [[PYTHON, str(HERE / "bubble.py")]], "BasicForth": [[FORTH, str(HERE / "bubble.fs")]]}
     for i, cc in enumerate(COMPILERS):
         for flag in ("-O0", "-O2"):
             program = f"{tmp}/bubble{i}{flag}"
-            build = [cc, flag, "-o", program, "bubble.c"]
-            subprocess.run(build, check=True, cwd=HERE)
+            build = [cc, flag, "-o", program, str(HERE / "bubble.c")]
+            subprocess.run(build, check=True)
             ways[f"{cc} {flag}"] = [[program]]
-            ways[f"{cc} {flag}, build and run"] = [[cc, flag, "-o", program + "again", "bubble.c"], [program + "again"]]
+            ways[f"{cc} {flag}, build and run"] = [[cc, flag, "-o", program + "again", str(HERE / "bubble.c")], [program + "again"]]
     times = {w: [] for w in ways}
     for _ in range(RUNS):
         for way, steps in ways.items():
             start = time.perf_counter()
             for step in steps:
-                out = subprocess.run(step, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=True, cwd=HERE).stdout
+                out = subprocess.run(step, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=True).stdout
             times[way].append(time.perf_counter() - start)
             if out.strip() != ANSWER:
                 sys.exit(f"{way}: got {out.strip()}, wanted {ANSWER}")
