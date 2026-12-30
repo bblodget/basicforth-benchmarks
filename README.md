@@ -89,12 +89,17 @@ Matrix runs at 100 by 100 instead of 200 by 200.
 The matrix and bubble sort files say that they were gathered
 by John Hennessy at Stanford and translated to Forth by Marty
 Fraeman, Johns Hopkins University/Applied Physics Laboratory.
-The bubble sort in `race/` and the factorial are our own,
-though the race uses the same random number formula.
+
+The bubble sort in `race/` is based on Gforth's, so the same
+credit applies to it. Ours sorts five times and prints three
+of the numbers. The C and Python versions follow the Forth
+ones step by step. The factorial is our own.
 
 ## License
 
 Copyright (C) 2026 Brandon Blodget. GNU General Public
 License, version 3 or (at your option) any later version:
-see `LICENSE`. Gforth's files are not part of this
-repository and have their own license.
+see `LICENSE`. `race/bubble.fs` is based on a file that comes
+with Gforth, which is under the same license. The other
+Gforth files are read from your copy of Gforth and are not
+in this repository.

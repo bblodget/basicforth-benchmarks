@@ -1,3 +1,6 @@
+# The same steps as bubble.fs, which is based on Gforth's bubble sort benchmark:
+# see there for who wrote it.
+
 last = 74755
 
 def shuffle():

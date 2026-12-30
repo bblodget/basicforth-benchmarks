@@ -1,3 +1,6 @@
+// The same steps as bubble.fs, which is based on Gforth's bubble sort benchmark:
+// see there for who wrote it.
+
 #include <stdio.h>
 
 long last = 74755, numbers[6000];
