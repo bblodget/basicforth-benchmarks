@@ -46,7 +46,14 @@ def gforth_file(name):
         if (Path(folder) / name).exists():
             return (Path(folder) / name).read_text()
     sys.exit(f"Can't find {name}, one of Gforth's benchmark files, in {' or '.join(folders) or '/usr/share/gforth'}.\n"
-             "Install Gforth (sudo apt install gforth), or name the folder in GFORTH_FILES.")
+             "README.md says where to get them. GFORTH_FILES names another folder.")
+
+
+def sieve():
+    """The end of the table is a variable in Gforth 0.7.3, and has to be set.
+    It is a constant in 1.0, where a store to it would write past the table."""
+    source = gforth_file("siev.fs")
+    return source + ("\nflags 8190 + eflag !" if "variable eflag" in source.lower() else "")
 
 
 SUM = " do 31 * i @ + 1048575 and cell +loop"
@@ -55,7 +62,7 @@ PROGRAMS = {
     "fib": (9227465, lambda: gforth_file("fib.fs"), "34 fib drop", "34 fib", 5, 5, 1),
     "fact": (2432902008176640000, lambda: """: fact ( n -- n! )  {: n :}
     n 1 > if  n 1- recurse  n *  else  1  then ;""", "20 fact drop", "20 fact", 20000000, 20000000, 400000),
-    "sieve": (1899, lambda: gforth_file("siev.fs") + "\nflags 8190 + eflag !",
+    "sieve": (1899, sieve,
               "primes drop", "primes", 20000, 20000, 500),
     "matrix": (691200, lambda: "1 cells constant cell\n" + gforth_file("matrix.fs").replace(
         "200 constant row-size", "100 constant row-size"), "main", "main 0 imr mat-byte-size + imr" + SUM, 400, 400, 5),

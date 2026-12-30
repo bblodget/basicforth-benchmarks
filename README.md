@@ -17,9 +17,19 @@ the five programs. Choose other compilers like this:
     PYTHON=python3.15 CC="gcc clang-20" race/run
 
 You need `basicforth`, `python3` and `gcc`. `programs/run`
-also needs Gforth's benchmark files, which come with Gforth
-(`sudo apt install gforth`), or put their folder in
-`GFORTH_FILES`.
+also needs four benchmark files that come with Gforth. The
+results here used the ones from Gforth 0.7.3. On Ubuntu,
+`sudo apt install gforth` puts them where the script looks.
+Debian 13 and Raspberry Pi OS 13 have no such package, but
+you can get the files without installing anything:
+
+    wget https://ftp.gnu.org/gnu/gforth/gforth-0.7.3.tar.gz
+    tar xzf gforth-0.7.3.tar.gz
+    GFORTH_FILES=gforth-0.7.3 programs/run
+
+The files from Gforth 1.0 work too. Its sieve is written a
+little differently, so its time can differ: see "Where code
+lands in memory matters" below.
 
 ## Results, 2026-12-28
 
@@ -74,8 +84,8 @@ Pi's race is the median of three, not five.
   times as long as the 3.15 in the table.
 - **Where code lands in memory matters.** On the laptop,
   BasicForth's bubble sort takes from 11.5 to 14 ms when
-  the same code is moved, so a difference of 10 or 20% there
-  says little.
+  the same code is moved, and the sieve from 0.0082 to
+  0.0093 ms. A difference of 10 or 20% there says little.
 - **These are small programs.** They say how fast loops, calls
   and memory are, not how fast a large program would be.
 
