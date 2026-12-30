@@ -79,6 +79,22 @@ Pi's race is the median of three, not five.
 - **These are small programs.** They say how fast loops, calls
   and memory are, not how fast a large program would be.
 
+## The chess and Mandelbrot programs
+
+The video also mentions a chess program and a Mandelbrot
+program. Those figures compare BasicForth with its own
+earlier versions, not with C or Python, so the programs are
+not here. They are timed by
+[BasicForth's own benchmark suite](https://github.com/bblodget/BasicForth/tree/main/tests/bench).
+
+- Mandelbrot is `mandel.fs` in that folder.
+- The chess program is fcp, by Ian Osgood, from Anton Ertl's
+  [appbench](https://www.complang.tuwien.ac.at/forth/appbench.zip).
+  It has no license statement, so it is not copied there. It
+  was changed to run on BasicForth, with no opening book and
+  a stopped clock, so that every run searches the same
+  positions.
+
 ## Credit
 
 The Forth fib, sieve, matrix and bubble sort in `programs/`
